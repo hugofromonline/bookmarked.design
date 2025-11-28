@@ -1,10 +1,12 @@
-<html lang="en" class=""><head>
+<html lang="en">
+<head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DesignFeed - Inspiration Stream</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://unpkg.com/lucide@latest"></script>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 
 <style>
     body {
@@ -18,7 +20,6 @@
         -ms-overflow-style: none;
         scrollbar-width: none;
     }
-    /* Modal Animation */
     @keyframes fadeIn {
         from { opacity: 0; transform: scale(0.98); }
         to { opacity: 1; transform: scale(1); }
@@ -34,20 +35,16 @@
     <nav class="sticky top-0 z-50 w-full border-b border-zinc-200 bg-white/80 backdrop-blur-md">
         <div class="mx-auto max-w-4xl px-4 sm:px-6">
             <div class="flex h-16 items-center justify-between">
-                <!-- Logo -->
                 <div class="flex items-center gap-2">
                     <a href="#" class="text-lg font-semibold tracking-tighter text-zinc-900">
                         DESIGNFEED
                     </a>
                 </div>
-
-                <!-- Right Actions -->
                 <div class="flex items-center gap-4">
-                 <a href="https://twitter.com/intent/tweet?text=%40bookmarked.design" target="_blank" class="flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-zinc-800 transition-all active:scale-95">
-    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plus h-3 w-3"><path d="M5 12h14"></path><path d="M12 5v14"></path></svg>
-    Submit
-</a>
-
+                    <button id="admin-toggle" class="flex items-center gap-2 rounded-md bg-zinc-900 px-4 py-2 text-xs font-medium text-white shadow-sm hover:bg-zinc-800 transition-all active:scale-95">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-3 w-3"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+                        Admin
+                    </button>
                 </div>
             </div>
         </div>
@@ -67,45 +64,61 @@
 
     <!-- Main Feed -->
     <main class="mx-auto max-w-4xl px-4 sm:px-6">
-        <!-- Feed Container (Populated by JS) -->
         <div id="feed-container" class="flex flex-col gap-16">
-            <!-- Content is injected here via script -->
-        </div>
-        
-        <!-- Load More Trigger -->
-        <div class="mt-20 flex justify-center">
-            <button class="flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-8 py-3 text-sm font-medium text-zinc-600 shadow-sm hover:border-zinc-300 hover:text-zinc-900 transition-all">
-                Load more
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-down h-4 w-4"><path d="M12 5v14"></path><path d="m19 12-7 7-7-7"></path></svg>
-            </button>
+            <div class="flex justify-center py-20">
+                <div class="text-zinc-400">Loading...</div>
+            </div>
         </div>
     </main>
 
     <!-- Footer -->
     <footer class="mt-32 border-t border-zinc-200 bg-white py-12">
         <div class="mx-auto max-w-4xl px-4 flex flex-col items-center justify-center gap-4">
-             <div class="flex items-center gap-2">
+            <div class="flex items-center gap-2">
                 <span class="text-lg font-semibold tracking-tighter text-zinc-300">
                     DESIGNFEED
                 </span>
             </div>
-            <p class="text-xs text-zinc-400">© 2023 DesignFeed. All rights reserved.</p>
+            <p class="text-xs text-zinc-400">© 2024 DesignFeed. All rights reserved.</p>
         </div>
     </footer>
 
-    <!-- Submit Modal (Hidden by default) -->
+    <!-- Admin Password Modal -->
+    <div id="password-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-zinc-900/20 backdrop-blur-sm p-4">
+        <div class="modal-animate w-full max-w-md rounded-xl border border-zinc-200 bg-white shadow-2xl">
+            <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+                <h3 class="text-sm font-semibold text-zinc-900">Admin Access</h3>
+                <button id="close-password-modal" class="text-zinc-400 hover:text-zinc-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                </button>
+            </div>
+            <div class="p-6 space-y-4">
+                <div>
+                    <label class="mb-1.5 block text-xs font-medium text-zinc-700">Password</label>
+                    <input type="password" id="admin-password" placeholder="Enter admin password" class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
+                </div>
+                <div class="pt-2">
+                    <button id="verify-password" class="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors">
+                        Unlock Admin
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Submit Modal -->
     <div id="submit-modal" class="fixed inset-0 z-[100] hidden items-center justify-center bg-zinc-900/20 backdrop-blur-sm p-4">
         <div class="modal-animate w-full max-w-lg rounded-xl border border-zinc-200 bg-white shadow-2xl">
             <div class="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
                 <h3 class="text-sm font-semibold text-zinc-900">New Submission</h3>
                 <button id="close-modal" class="text-zinc-400 hover:text-zinc-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x h-5 w-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" class="h-5 w-5"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
                 </button>
             </div>
             <div class="p-6 space-y-4">
                 <div>
                     <label class="mb-1.5 block text-xs font-medium text-zinc-700">Image URL</label>
-                    <input type="text" id="input-image" placeholder="https://..." class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900" value="https://images.unsplash.com/photo-1481487484168-9b930d5b7d9d?q=80&amp;w=2400&amp;auto=format&amp;fit=crop">
+                    <input type="text" id="input-image" placeholder="https://..." class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
                 </div>
                 <div>
                     <label class="mb-1.5 block text-xs font-medium text-zinc-700">Project Title</label>
@@ -114,6 +127,16 @@
                 <div>
                     <label class="mb-1.5 block text-xs font-medium text-zinc-700">Author Handle</label>
                     <input type="text" id="input-author" placeholder="@username" class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm text-zinc-900 placeholder:text-zinc-400 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
+                </div>
+                <div>
+                    <label class="mb-1.5 block text-xs font-medium text-zinc-700">Avatar Color (optional)</label>
+                    <select id="input-color" class="w-full rounded-md border border-zinc-200 px-3 py-2 text-sm text-zinc-900 focus:border-zinc-900 focus:outline-none focus:ring-1 focus:ring-zinc-900">
+                        <option value="bg-zinc-800">Dark Gray</option>
+                        <option value="from-blue-500 to-purple-500">Blue to Purple</option>
+                        <option value="from-emerald-500 to-teal-500">Emerald to Teal</option>
+                        <option value="from-pink-400 to-red-400">Pink to Red</option>
+                        <option value="from-orange-400 to-yellow-400">Orange to Yellow</option>
+                    </select>
                 </div>
                 <div class="pt-2">
                     <button id="submit-post" class="w-full rounded-md bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-800 transition-colors">
@@ -125,57 +148,26 @@
     </div>
 
     <script>
-        // Data Structure for Feed Items
-        // To add content manually in code, simply add object to this array
-        const feedData = [
-            {
-                id: 1,
-                image: "https://images.unsplash.com/photo-1611162617474-5b21e879e113?q=80&w=2400&auto=format&fit=crop",
-                title: "Analytics Dashboard v2",
-                author: "@joshualarson",
-                comments: 12,
-                likes: 128,
-                color: "from-blue-500 to-purple-500"
-            },
-            {
-                id: 2,
-                image: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?q=80&w=2400&auto=format&fit=crop",
-                title: "Fintech Mobile Stack",
-                author: "@sarahdesign",
-                comments: 4,
-                likes: 89,
-                color: "from-emerald-500 to-teal-500"
-            },
-            {
-                id: 3,
-                image: "https://images.unsplash.com/photo-1545235617-9465d2a55698?q=80&w=2400&auto=format&fit=crop",
-                title: "Task Management Flow",
-                author: "@dk_systems",
-                comments: 23,
-                likes: 210,
-                color: "bg-zinc-800" // handling custom bg class vs gradient
-            },
-            {
-                id: 4,
-                image: "https://hoirqrkdgbmvpwutwuwj.supabase.co/storage/v1/object/public/assets/assets/917d6f93-fb36-439a-8c48-884b67b35381_1600w.jpg",
-                title: "Glassmorphism Concepts",
-                author: "@ui_daily",
-                comments: 8,
-                likes: 156,
-                color: "from-pink-400 to-red-400"
-            }
-        ];
+        // Initialize Supabase
+        const SUPABASE_URL = 'https://omrebxumkngctbemcyfj.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im9tcmVieHVta25nY3RiZW1jeWZqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQzMTg3NzcsImV4cCI6MjA3OTg5NDc3N30.6AYoAzwrjQLkVTzxnZbryvQAU4x5HUxUC7ZzInzTZzI';
+        
+        const supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+        // Simple admin password (stored in browser)
+        const ADMIN_PASSWORD = 'admin123'; // Change this!
+        let isAdmin = false;
 
         const container = document.getElementById('feed-container');
+        const passwordModal = document.getElementById('password-modal');
+        const submitModal = document.getElementById('submit-modal');
 
-        // Function to render a single card HTML
+        // Create Card HTML
         function createCardHTML(item) {
-            // Determine avatar style (gradient or solid)
             const avatarClass = item.color.includes('from') 
                 ? `bg-gradient-to-tr ${item.color}` 
                 : item.color;
             
-            // Avatar content (initials if solid, empty if gradient)
             const avatarContent = item.color.includes('from') 
                 ? '' 
                 : `<span class="text-[10px] font-bold text-white uppercase">${item.author.substring(1,3)}</span>`;
@@ -183,103 +175,153 @@
             const avatarDisplay = item.color.includes('from') ? '' : 'flex items-center justify-center';
 
             return `
-            <div class="group relative flex flex-col gap-4 fade-in-item">
-                <!-- Image Container -->
+            <div class="group relative flex flex-col gap-4">
                 <div class="relative w-full overflow-hidden rounded-xl border border-zinc-200 bg-zinc-100 shadow-sm transition-all hover:shadow-md hover:border-zinc-300">
                     <img src="${item.image}" alt="${item.title}" class="h-auto w-full object-cover transition-transform duration-700 group-hover:scale-[1.01]">
                     
                     <div class="absolute inset-0 bg-zinc-900/0 transition-colors group-hover:bg-zinc-900/2 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        <a href="#" class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-zinc-900 shadow-lg hover:scale-110 transition-transform duration-200">
+                        <a href="${item.image}" target="_blank" class="flex h-12 w-12 items-center justify-center rounded-full bg-white text-zinc-900 shadow-lg hover:scale-110 transition-transform duration-200">
                             <i data-lucide="maximize-2" class="h-5 w-5"></i>
                         </a>
                     </div>
                 </div>
 
-                <!-- Meta Data -->
                 <div class="flex items-start justify-between px-1">
                     <div class="flex items-center gap-3">
                         <div class="h-8 w-8 rounded-full ${avatarClass} ${avatarDisplay}">${avatarContent}</div>
                         <div>
                             <h3 class="text-base font-medium text-zinc-900 leading-none">${item.title}</h3>
-                            <a href="#" class="text-xs text-zinc-500 hover:text-zinc-800 transition-colors mt-1 block">${item.author}</a>
+                            <span class="text-xs text-zinc-500 mt-1 block">${item.author}</span>
                         </div>
                     </div>
                     <div class="flex items-center gap-4">
-                        <button class="group/btn flex items-center gap-1.5 text-zinc-500 hover:text-zinc-900 transition-colors">
+                        <span class="flex items-center gap-1.5 text-zinc-500">
                             <i data-lucide="message-circle" class="h-5 w-5"></i>
-                            <span class="text-xs font-medium">${item.comments}</span>
-                        </button>
-                        <button class="group/btn flex items-center gap-1.5 text-zinc-500 hover:text-red-600 transition-colors">
-                            <i data-lucide="heart" class="h-5 w-5 group-hover/btn:fill-red-600 group-hover/btn:stroke-red-600 transition-colors"></i>
-                            <span class="text-xs font-medium">${item.likes}</span>
-                        </button>
+                            <span class="text-xs font-medium">${item.comments || 0}</span>
+                        </span>
+                        <span class="flex items-center gap-1.5 text-zinc-500">
+                            <i data-lucide="heart" class="h-5 w-5"></i>
+                            <span class="text-xs font-medium">${item.likes || 0}</span>
+                        </span>
                     </div>
                 </div>
             </div>
             `;
         }
 
-        // Render Initial Feed
-        function renderFeed() {
-            container.innerHTML = feedData.map(item => createCardHTML(item)).join('');
-            lucide.createIcons();
+        // Fetch and render feed
+        async function loadFeed() {
+            try {
+                const { data, error } = await supabase
+                    .from('posts')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+
+                if (data && data.length > 0) {
+                    container.innerHTML = data.map(item => createCardHTML(item)).join('');
+                } else {
+                    container.innerHTML = '<div class="text-center py-20 text-zinc-400">No posts yet. Be the first to add one!</div>';
+                }
+                
+                lucide.createIcons();
+            } catch (error) {
+                console.error('Error loading feed:', error);
+                container.innerHTML = '<div class="text-center py-20 text-red-500">Error loading posts. Please refresh the page.</div>';
+            }
         }
 
-        renderFeed();
-
-        // Modal Logic
-        const modal = document.getElementById('submit-modal');
-        const openBtn = document.getElementById('open-submit');
-        const closeBtn = document.getElementById('close-modal');
-        const submitBtn = document.getElementById('submit-post');
-
-        openBtn.addEventListener('click', () => {
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        });
-
-        const closeModal = () => {
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-        };
-
-        closeBtn.addEventListener('click', closeModal);
-        
-        // Close on backdrop click
-        modal.addEventListener('click', (e) => {
-            if (e.target === modal) closeModal();
-        });
-
-        // Add New Content Logic
-        submitBtn.addEventListener('click', () => {
-            const img = document.getElementById('input-image').value;
-            const title = document.getElementById('input-title').value;
-            const author = document.getElementById('input-author').value;
-
-            if(img && title && author) {
-                const newPost = {
-                    id: Date.now(),
-                    image: img,
-                    title: title,
-                    author: author,
-                    comments: 0,
-                    likes: 0,
-                    color: "bg-zinc-900" // Default color
-                };
-
-                // Add to start of data array
-                feedData.unshift(newPost);
-                
-                // Re-render
-                renderFeed();
-                
-                // Reset and Close
-                document.getElementById('input-title').value = '';
-                document.getElementById('input-author').value = '';
-                closeModal();
+        // Admin Modal Logic
+        document.getElementById('admin-toggle').addEventListener('click', () => {
+            if (isAdmin) {
+                submitModal.classList.remove('hidden');
+                submitModal.classList.add('flex');
+            } else {
+                passwordModal.classList.remove('hidden');
+                passwordModal.classList.add('flex');
             }
         });
 
+        document.getElementById('close-password-modal').addEventListener('click', () => {
+            passwordModal.classList.add('hidden');
+            passwordModal.classList.remove('flex');
+        });
+
+        document.getElementById('verify-password').addEventListener('click', () => {
+            const pass = document.getElementById('admin-password').value;
+            if (pass === ADMIN_PASSWORD) {
+                isAdmin = true;
+                passwordModal.classList.add('hidden');
+                passwordModal.classList.remove('flex');
+                submitModal.classList.remove('hidden');
+                submitModal.classList.add('flex');
+                document.getElementById('admin-password').value = '';
+            } else {
+                alert('Incorrect password');
+            }
+        });
+
+        // Submit Modal Logic
+        document.getElementById('close-modal').addEventListener('click', () => {
+            submitModal.classList.add('hidden');
+            submitModal.classList.remove('flex');
+        });
+
+        submitModal.addEventListener('click', (e) => {
+            if (e.target === submitModal) {
+                submitModal.classList.add('hidden');
+                submitModal.classList.remove('flex');
+            }
+        });
+
+        // Submit new post
+        document.getElementById('submit-post').addEventListener('click', async () => {
+            const image = document.getElementById('input-image').value;
+            const title = document.getElementById('input-title').value;
+            const author = document.getElementById('input-author').value;
+            const color = document.getElementById('input-color').value;
+
+            if (image && title && author) {
+                try {
+                    const { data, error } = await supabase
+                        .from('posts')
+                        .insert([
+                            {
+                                image: image,
+                                title: title,
+                                author: author,
+                                color: color,
+                                comments: 0,
+                                likes: 0
+                            }
+                        ]);
+
+                    if (error) throw error;
+
+                    // Clear inputs
+                    document.getElementById('input-image').value = '';
+                    document.getElementById('input-title').value = '';
+                    document.getElementById('input-author').value = '';
+                    document.getElementById('input-color').value = 'bg-zinc-800';
+
+                    // Close modal and reload feed
+                    submitModal.classList.add('hidden');
+                    submitModal.classList.remove('flex');
+                    await loadFeed();
+
+                } catch (error) {
+                    console.error('Error adding post:', error);
+                    alert('Error adding post: ' + error.message);
+                }
+            } else {
+                alert('Please fill in all fields');
+            }
+        });
+
+        // Initial load
+        loadFeed();
     </script>
 
-</body></html>
+</body>
+</html>
